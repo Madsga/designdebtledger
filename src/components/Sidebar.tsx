@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { sidebarCounts } from '../api';
 import { sidebarAreas } from '../data/items';
@@ -86,49 +86,50 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <nav className="side-group" aria-labelledby="nav-areas">
-        <div className="side-head">
-          <p className="ov" id="nav-areas">Product areas</p>
-          <button type="button" className="side-icon" aria-label="Add product area" onClick={notInPrototype}>+</button>
-        </div>
-        {sidebarAreas.map((a) => (
-          <Link key={a.name} to={`/list?area=${encodeURIComponent(a.name)}`} className="side-area">
-            <span className="sq" aria-hidden="true" style={{ background: `var(--${areaTint(a.name)}-fg)` }} />
-            <span style={{ flex: 1 }}>{a.name}</span>
-            <span className="n">
-              {a.count}
-              <span className="sr"> items</span>
-            </span>
-          </Link>
-        ))}
-      </nav>
+      <div className="side-scroll">
+        <FoldGroup
+          id="areas"
+          label="Product areas"
+          as="nav"
+          action={<button type="button" className="side-icon" aria-label="Add product area" onClick={notInPrototype}>+</button>}
+        >
+          {sidebarAreas.map((a) => (
+            <Link key={a.name} to={`/list?area=${encodeURIComponent(a.name)}`} className="side-area">
+              <span className="sq" aria-hidden="true" style={{ background: `var(--${areaTint(a.name)}-fg)` }} />
+              <span style={{ flex: 1 }}>{a.name}</span>
+              <span className="n">
+                {a.count}
+                <span className="sr"> items</span>
+              </span>
+            </Link>
+          ))}
+        </FoldGroup>
 
-      <section className="col g8" aria-labelledby="nav-team">
-        <div className="side-head">
-          <h2 className="ov" id="nav-team" style={{ fontSize: 11, lineHeight: '16px' }}>Team</h2>
-          <button type="button" className="side-icon" aria-label="Invite a team member" onClick={notInPrototype}>+</button>
-        </div>
-        <ul className="col g8">
-          {sidebarTeamIds.map((id) => {
-            const p = person(id);
-            return (
-              <li key={id} className="side-member">
-                <Avatar id={id} size="md" online={p.online} />
-                <div className="col" style={{ minWidth: 0 }}>
-                  <span style={{ fontWeight: 700, fontSize: 13, lineHeight: '18px' }}>
-                    {p.name}
-                    {p.online && <span className="sr"> (online)</span>}
-                  </span>
-                  <span className="small muted">{p.presence}</span>
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
+        <FoldGroup
+          id="team"
+          label="Team"
+          action={<button type="button" className="side-icon" aria-label="Invite a team member" onClick={notInPrototype}>+</button>}
+        >
+          <ul className="col g8" style={{ paddingTop: 6 }}>
+            {sidebarTeamIds.map((id) => {
+              const p = person(id);
+              return (
+                <li key={id} className="side-member">
+                  <Avatar id={id} size="md" online={p.online} />
+                  <div className="col" style={{ minWidth: 0 }}>
+                    <span style={{ fontWeight: 700, fontSize: 13, lineHeight: '18px' }}>
+                      {p.name}
+                      {p.online && <span className="sr"> (online)</span>}
+                    </span>
+                    <span className="small muted">{p.presence}</span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </FoldGroup>
+      </div>
 
-      <div style={{ flex: 1 }} />
-      <p className="side-note">Sample data. Brightline, its people and all numbers are fictional.</p>
       <div className="side-user">
         <Avatar id={me.id} size="lg" />
         <div className="col f1">
@@ -150,5 +151,37 @@ export function Sidebar() {
         />
       </div>
     </aside>
+  );
+}
+
+/** A sidebar group whose heading folds its contents in and out. Remembered per browser. */
+function FoldGroup({ id, label, as = 'section', action, children }: { id: string; label: string; as?: 'nav' | 'section'; action: ReactNode; children: ReactNode }) {
+  const key = `ddl.sidebar.${id}.open`;
+  const [open, setOpen] = useState(() => localStorage.getItem(key) !== '0');
+  const toggle = () => {
+    setOpen((o) => {
+      localStorage.setItem(key, o ? '0' : '1');
+      return !o;
+    });
+  };
+  const Tag = as;
+  const bodyId = `side-${id}`;
+  return (
+    <Tag className="side-group" aria-labelledby={`${bodyId}-label`}>
+      <div className="side-head">
+        <h2 className="side-fold-h">
+          <button type="button" className="side-fold" aria-expanded={open} aria-controls={bodyId} onClick={toggle}>
+            <span className={`side-chev${open ? '' : ' closed'}`}>
+              <Icon name="chevron" size={14} strokeWidth={2} />
+            </span>
+            <span id={`${bodyId}-label`}>{label}</span>
+          </button>
+        </h2>
+        {action}
+      </div>
+      <div id={bodyId} className="side-group" hidden={!open}>
+        {children}
+      </div>
+    </Tag>
   );
 }

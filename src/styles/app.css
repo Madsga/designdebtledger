@@ -35,7 +35,7 @@ html,body{margin:0;background:var(--bg)}
 .skip:focus{top:12px}
 
 /* sidebar */
-.sidebar{flex:1 1 264px;max-width:264px;min-width:264px;position:sticky;top:0;align-self:flex-start;height:100vh;overflow-y:auto;padding:20px 16px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:20px}
+.sidebar{flex:1 1 264px;max-width:264px;min-width:264px;position:sticky;top:0;align-self:flex-start;height:100vh;height:100dvh;overflow:hidden;padding:20px 16px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;gap:20px}
 .side-brand{display:flex;align-items:center;gap:10px}
 .side-search{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ctrl);border-radius:12px;color:var(--text2)}
 .side-search:focus-within{outline:2px solid var(--focus);outline-offset:2px}
@@ -43,7 +43,15 @@ html,body{margin:0;background:var(--bg)}
 .side-search input::placeholder{color:var(--text2)}
 .kbd{font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;background:var(--inset);color:var(--text2)}
 .side-group{display:flex;flex-direction:column;gap:2px}
-.side-head{display:flex;justify-content:space-between;align-items:center;margin-left:12px}
+.side-group[hidden]{display:none}
+.side-head{display:flex;justify-content:space-between;align-items:center;margin-left:4px}
+/* middle of the sidebar: the foldable groups scroll here if they don't fit; top and bottom stay put */
+.side-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:20px;margin:0 -8px;padding:2px 8px}
+.side-fold-h{margin:0;font-size:inherit;line-height:inherit}
+.side-fold{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:4px 8px 4px 6px;border:0;border-radius:8px;background:transparent;cursor:pointer;font:700 11px/16px 'Manrope',system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--text2)}
+.side-fold:hover{background:var(--inset);color:var(--text)}
+.side-chev{display:inline-flex;transition:transform .15s ease}
+.side-chev.closed{transform:rotate(-90deg)}
 .side-head .ov{margin:0}
 .side-ov{margin:0 0 4px 12px}
 .side-link{display:flex;align-items:center;gap:8px;min-height:38px;padding:8px 12px;border-radius:12px;text-decoration:none;color:var(--text);font-weight:600}
@@ -60,8 +68,7 @@ html,body{margin:0;background:var(--bg)}
 .side-icon:hover{background:var(--inset);color:var(--text)}
 .side-member{display:flex;align-items:center;gap:10px;padding:2px 12px}
 .side-member .av{width:32px;height:32px;border:0}
-.side-note{font-size:12px;line-height:16px;color:var(--text2);padding:10px 12px;border-radius:12px;background:var(--inset)}
-.side-user{display:flex;align-items:center;gap:10px;padding:0 4px}
+.side-user{display:flex;align-items:center;gap:10px;padding:16px 4px 0;margin-top:auto;border-top:1px solid var(--border)}
 .side-user .av{border:0}
 
 /* selects that look like .tool and .btn-s */

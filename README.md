@@ -123,7 +123,10 @@ Settings with the default 3 picks gives 11 of 8, which turns the bar coral and s
 - **Actions with no designed outcome** (add screenshot, add a place, add people, invite, import
   a spreadsheet, account menu) show a short "not part of this prototype" toast. Uploads and
   integrations are out of scope.
-- **Sidebar** is sticky at full viewport height and scrolls on its own on short screens.
+- **Sidebar** is exactly the height of the window. Brand, search and the menu stay at the top and the
+  account row at the bottom; only the Product areas and Team groups scroll if they still don't fit.
+  Both groups fold in and out (a disclosure button with `aria-expanded`), and the browser remembers
+  which are open. The sample-data note from the designs is removed on request.
 - **Avatars** next to a visible name (table owners, workspace members) are hidden from screen
   readers so the name isn't read twice.
 - **Fixed items** (DD-002, -004, -006, -009) exist so "View item" on Paid down opens a real page.
