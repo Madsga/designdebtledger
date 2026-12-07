@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "refactoring-ui": {
+      "commit": "48872143abb0a8feb6d9bf58e222afbd800210b0",
+      "computedHash": "7a853a31ed9280ba9be8a30ea28ec6b1e4ad97e14886739f2353696c1fd9f53e",
+      "skillPath": "SKILL.md",
+      "source": "s0xDk/refactoring-ui-skill",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
