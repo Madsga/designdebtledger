@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sidebar, V05 style</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./v5.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<nav class="v5" aria-label="Main" style="font-family: Manrope, system-ui, sans-serif; color: #10292B; width: 264px; flex: 1 1 264px; min-height: 1024px; height: 100%; box-sizing: border-box; padding: 20px 16px; background: #FFFFFF; border-right: 1px solid #D6E5E5; display: flex; flex-direction: column; gap: 20px; font-size: 14px; line-height: 20px">
+  <div style="display: flex; align-items: center; gap: 10px">
+    <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#0E7470"></rect><path d="M9 11h14M9 16h9M9 21h5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg>
+    <div style="display: flex; flex-direction: column"><span style="font-weight: 800">Design Debt Ledger</span><span style="font-size: 12px; line-height: 16px; color: #476163">Brightline</span></div>
+  </div>
+  <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid #6B8587; border-radius: 12px; color: #476163"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"></circle><path d="M20 20l-4.2-4.2"></path></svg><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Search</span><input type="search" placeholder="Search" style="border: 0; outline: 0; flex: 1; min-width: 0; font: 400 14px/20px Manrope, system-ui, sans-serif; background: transparent; color: #10292B"><span style="font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 6px; background: #EEF5F5; color: #476163">⌘K</span></label>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <p style="margin: 0 0 4px 12px; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #476163">Menu</p>
+    <sc-for list="{{ nav }}" as="n" hint-placeholder-count="4">
+      <a href="{{ n.href }}" aria-current="{{ n.current }}" style="{{ n.style }}"><span style="flex: 1">{{ n.label }}</span><span style="{{ n.badge }}">{{ n.count }}</span></a>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-left: 12px"><p style="margin: 0; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #476163">Product areas</p><button type="button" aria-label="Add product area" style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #D6E5E5; background: #FFFFFF; color: #476163; font: 700 16px/1 Manrope, sans-serif; cursor: pointer">+</button></div>
+    <sc-for list="{{ areas }}" as="a" hint-placeholder-count="6">
+      <a href="#" style="display: flex; align-items: center; gap: 10px; min-height: 34px; padding: 6px 12px; border-radius: 10px; color: #10292B; text-decoration: none"><span aria-hidden="true" style="{{ a.dot }}"></span><span style="flex: 1">{{ a.label }}</span><span style="font-size: 12px; line-height: 16px; color: #476163; font-weight: 600">{{ a.count }}</span></a>
+    </sc-for>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-left: 12px"><p style="margin: 0; font-size: 11px; line-height: 16px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: #476163">Team</p><button type="button" aria-label="Invite a team member" style="width: 28px; height: 28px; border-radius: 8px; border: 1px solid #D6E5E5; background: #FFFFFF; color: #476163; font: 700 16px/1 Manrope, sans-serif; cursor: pointer">+</button></div>
+    <sc-for list="{{ team }}" as="m" hint-placeholder-count="5">
+      <div style="display: flex; align-items: center; gap: 10px; padding: 2px 12px"><span role="img" aria-label="{{ m.name }}" style="{{ m.av }}">{{ m.ini }}<span aria-hidden="true" style="{{ m.dot }}"></span></span><div style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 700; font-size: 13px; line-height: 18px">{{ m.name }}</span><span style="font-size: 12px; line-height: 16px; color: #476163">{{ m.sub }}</span></div></div>
+    </sc-for>
+  </div>
+  <div style="flex: 1"></div>
+  <p style="margin: 0; font-size: 12px; line-height: 16px; color: #476163; padding: 10px 12px; border-radius: 12px; background: #EEF5F5">Sample data. Brightline, its people and all numbers are fictional.</p>
+  <div style="display: flex; align-items: center; gap: 10px; padding: 0 4px"><span role="img" aria-label="Ingrid Holm" style="width: 36px; height: 36px; border-radius: 50%; background: #DDF1EF; color: #0B5F5C; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center">IH</span><div style="display: flex; flex-direction: column; flex: 1"><span style="font-weight: 700">Ingrid Holm</span><span style="font-size: 12px; line-height: 16px; color: #476163">Design lead</span></div><button type="button" aria-label="Account menu" style="width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: #476163; cursor: pointer">⋯</button></div>
+</nav>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["summary","list","paid"],"default":"summary"},"listCount":{"editor":"text","default":"23"},"paidCount":{"editor":"text","default":"6"},"$preview":{"width":264,"height":1024}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const active = this.props.active ?? 'summary';
+    const base = 'display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 8px 12px; border-radius: 12px; text-decoration: none; ';
+    const pill = 'min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; font-size: 11px; line-height: 22px; font-weight: 800; text-align: center; ';
+    const items = [
+      { id: 'summary', label: 'Planning summary', count: 'Q1', href: 'R5Main.dc.html', hot: false },
+      { id: 'list', label: 'Prioritised list', count: this.props.listCount ?? '23', href: 'R5List.dc.html', hot: false },
+      { id: 'paid', label: 'Paid down', count: this.props.paidCount ?? '6', href: 'R5Paid.dc.html', hot: false },
+      { id: 'activity', label: 'Activity', count: '4', href: '#', hot: true }
+    ];
+    const colors = { teal: ['#DDF1EF', '#0B5F5C'], violet: ['#EEE7FC', '#5B34B0'], blue: ['#E3EEFF', '#1E4FA8'], amber: ['#FDF0D5', '#7D4A00'], pink: ['#FCE7F1', '#A11F5C'], green: ['#E4F3E8', '#1B6633'] };
+    const team = [
+      ['PN', 'Priya Nair', 'Editing DD-031 now', 'violet', true],
+      ['TR', 'Tomás Reyes', '4 items · active 12m ago', 'blue', true],
+      ['JF', 'Jonah Feld', '3 items · active 1h ago', 'amber', false],
+      ['ML', 'Mei Lindqvist', '4 items · active today', 'pink', false],
+      ['AS', 'Ana Sato', 'Product manager · viewer', 'green', false]
+    ];
+    const areas = [['Invoices', '7', '#1E4FA8'], ['Payments', '5', '#5B34B0'], ['Settings', '3', '#7D4A00'], ['Recurring invoices', '2', '#A11F5C'], ['Customers', '2', '#1B6633'], ['Reports', '2', '#3F4E5C']];
+    return {
+      nav: items.map((n) => ({
+        ...n,
+        current: n.id === active ? 'page' : 'false',
+        style: base + (n.id === active ? 'background: #DDF1EF; color: #0B5F5C; font-weight: 700' : 'color: #10292B; font-weight: 600'),
+        badge: pill + (n.hot ? 'background: #B8432A; color: #FFFFFF' : (n.id === active ? 'background: #0E7470; color: #FFFFFF' : 'background: #EEF5F5; color: #476163'))
+      })),
+      areas: areas.map(([label, count, c]) => ({ label, count, dot: 'width: 10px; height: 10px; border-radius: 3px; background: ' + c })),
+      team: team.map(([ini, name, sub, col, on]) => ({
+        ini, name, sub,
+        av: 'position: relative; flex: none; width: 32px; height: 32px; border-radius: 50%; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; background: ' + colors[col][0] + '; color: ' + colors[col][1],
+        dot: on ? 'position: absolute; right: -1px; bottom: -1px; width: 10px; height: 10px; border-radius: 50%; background: #1B9A5A; border: 2px solid #FFFFFF' : 'display: none'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
