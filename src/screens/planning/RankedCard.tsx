@@ -25,7 +25,7 @@ interface Props {
 export function RankedCard({ item, picked, quarterShort, onToggle, onCopyLink }: Props) {
   const titleId = `card-${item.id}`;
   return (
-    <Card as="article" selected={picked} aria-labelledby={titleId}>
+    <Card as="article" className="card-link" selected={picked} aria-labelledby={titleId}>
       <div className="row between g8">
         <Tags>
           <AreaTag area={item.area} />
@@ -38,7 +38,7 @@ export function RankedCard({ item, picked, quarterShort, onToggle, onCopyLink }:
             { label: 'Copy link to item', onSelect: onCopyLink },
           ]}
           trigger={(p) => (
-            <Button variant="icon" aria-label={`More actions for ${item.shortTitle}`} {...p}>
+            <Button variant="icon" aria-label={`Show actions for ${item.shortTitle}`} tip="Show actions" {...p}>
               <Icon name="more" size={18} />
             </Button>
           )}
@@ -59,7 +59,7 @@ export function RankedCard({ item, picked, quarterShort, onToggle, onCopyLink }:
           <p>{item.unlocks}</p>
         </div>
       )}
-      <div className="row between g8">
+      <div className="row between wrap g8">
         <Thumbs kinds={item.thumbs} total={item.evidenceCount} />
         {item.effort && <Chip icon="clock">{effortChip(item.effort)}</Chip>}
       </div>

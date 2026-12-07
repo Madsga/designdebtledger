@@ -21,7 +21,7 @@ export function EmptyState({ icon, title, children, actions, footer, tone, compa
       <span className="rank" style={tileStyle} aria-hidden="true">
         <Icon name={icon} size={26} strokeWidth={2} />
       </span>
-      <H style={headingLevel === 3 ? { fontSize: 18, lineHeight: '24px' } : undefined}>{title}</H>
+      <H style={headingLevel === 3 ? { fontSize: 18, lineHeight: '22px' } : undefined}>{title}</H>
       <p>{children}</p>
       {actions && <div className="acts">{actions}</div>}
       {footer}

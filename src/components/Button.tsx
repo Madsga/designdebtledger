@@ -23,23 +23,40 @@ function classes({ variant = 'secondary', wide, bare, compact }: Look, extra?: s
     .join(' ');
 }
 
-type ButtonProps = Look & ButtonHTMLAttributes<HTMLButtonElement> & { children?: ReactNode };
+type ButtonProps = Look &
+  ButtonHTMLAttributes<HTMLButtonElement> & {
+    children?: ReactNode;
+    /** Icon buttons: tooltip shown on hover and keyboard focus. Defaults to the aria-label. */
+    tip?: ReactNode;
+    /** Which edge the tooltip lines up with. 'end' (default) suits buttons at the right of a row. */
+    tipAlign?: 'start' | 'end';
+  };
 
 /** Button: primary, secondary, ghost or icon. Icon-only buttons must pass aria-label. */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant, icon, wide, bare, compact, className, children, type = 'button', ...rest },
+  { variant, icon, wide, bare, compact, className, children, tip, tipAlign = 'end', type = 'button', ...rest },
   ref,
 ) {
   if (variant === 'icon' && !rest['aria-label']) console.warn('Icon-only Button needs aria-label');
   return (
-    <button ref={ref} type={type} className={classes({ variant, wide, bare, compact }, className)} {...rest}>
+    <button ref={ref} type={type} className={classes({ variant, wide, bare, compact }, [variant === 'icon' && 'has-tip', className].filter(Boolean).join(' '))} {...rest}>
       {icon && <Icon name={icon} size={variant === 'icon' ? 18 : 16} />}
       {children}
+      {variant === 'icon' && <Tip align={tipAlign}>{tip ?? rest['aria-label']}</Tip>}
     </button>
   );
 });
 
 type ButtonLinkProps = Look & LinkProps & { children?: ReactNode };
+
+/** Tooltip for an icon-only control: shown on hover and keyboard focus. The control's aria-label is its name. */
+export function Tip({ align = 'end', children }: { align?: 'start' | 'end'; children: ReactNode }) {
+  return (
+    <span className={`tip${align === 'start' ? ' start' : ''}`} aria-hidden="true">
+      {children}
+    </span>
+  );
+}
 
 /** A router link that looks like a button. */
 export function ButtonLink({ variant, icon, wide, bare, compact, className, children, ...rest }: ButtonLinkProps) {

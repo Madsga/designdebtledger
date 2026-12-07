@@ -4,16 +4,22 @@ import { person } from '../data/people';
 import { Avatar } from './Avatar';
 import { Button } from './Button';
 import { Count } from './Count';
+import { Icon } from './Icon';
+import { useDraft } from '../hooks/useDraft';
 
 interface DiscussionProps {
   comments: Comment[];
   onPost: (text: string) => Promise<void>;
   onAttach: () => void;
+  /** Where the unsent comment is kept, e.g. `comment:DD-031`. */
+  draftKey: string;
 }
 
 /** Discussion thread with a comment box. Posting adds the comment locally. */
-export function Discussion({ comments, onPost, onAttach }: DiscussionProps) {
-  const [text, setText] = useState('');
+export function Discussion({ comments, onPost, onAttach, draftKey }: DiscussionProps) {
+  const draft = useDraft(draftKey, '');
+  const { value: text, set: setText } = draft;
+  const [empty, setEmpty] = useState(false);
   const [busy, setBusy] = useState(false);
   const headingId = useId();
   const inputId = useId();
@@ -21,10 +27,15 @@ export function Discussion({ comments, onPost, onAttach }: DiscussionProps) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const t = text.trim();
-    if (!t || busy) return;
+    if (busy) return;
+    if (!t) {
+      setEmpty(true);
+      document.getElementById(inputId)?.focus();
+      return;
+    }
     setBusy(true);
     await onPost(t);
-    setText('');
+    draft.discard();
     setBusy(false);
   };
 
@@ -49,16 +60,35 @@ export function Discussion({ comments, onPost, onAttach }: DiscussionProps) {
           ))}
         </ul>
       )}
-      <form className="composer" onSubmit={submit}>
-        <label htmlFor={inputId} className="sr">
-          Comment
+      <div className="col g8">
+        <label htmlFor={inputId} className="field-lbl">
+          Add a comment
         </label>
-        <input id={inputId} type="text" placeholder="Write a comment…" value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" />
-        <Button variant="icon" icon="clip" aria-label="Attach evidence" onClick={onAttach} />
-        <Button type="submit" variant="ghost" compact aria-disabled={!text.trim() || busy}>
-          Post
-        </Button>
-      </form>
+        <form className="composer" onSubmit={submit}>
+          <input
+            id={inputId}
+            type="text"
+            value={text}
+            aria-describedby={empty ? `${inputId}-err` : undefined}
+            aria-invalid={empty || undefined}
+            onChange={(e) => {
+              setText(e.target.value);
+              if (empty) setEmpty(false);
+            }}
+            autoComplete="off"
+          />
+          <Button variant="icon" icon="clip" aria-label="Attach evidence" onClick={onAttach} />
+          <Button type="submit" variant="ghost" compact aria-disabled={busy || undefined}>
+            Post
+          </Button>
+        </form>
+        {empty && (
+          <span id={`${inputId}-err`} className="err-line">
+            <Icon name="alert" size={14} />
+            Write a comment first, then post it.
+          </span>
+        )}
+      </div>
     </section>
   );
 }

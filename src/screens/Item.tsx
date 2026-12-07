@@ -18,11 +18,11 @@ import { CURRENT_USER_ID, person } from '../data/people';
 import type { Activity, Status } from '../data/types';
 import { useAsync } from '../hooks/useAsync';
 import { useDevState } from '../hooks/useDevState';
-import { statusOrder, statusWord } from '../lib/format';
+import { effortLong, impactWord, statusOrder, statusWord } from '../lib/format';
 import { AddEvidenceDialog, type EvidenceDraft } from './item/AddEvidenceDialog';
 import { EditItemDialog } from './item/EditItemDialog';
 import { EvidenceSection } from './item/EvidenceSection';
-import { DetailsCard, ReadyToRank } from './item/ItemAside';
+import { DetailsCard, ReadyToRank, type SetField } from './item/ItemAside';
 import { Loading } from './Loading';
 import { NotFound } from './NotFound';
 
@@ -85,6 +85,12 @@ function ItemView({ data, reloadItem, setData, evidence, retryEvidence }: ViewPr
     toast('Changes saved');
   };
 
+  const setField = async (s: SetField) => {
+    await updateItem(item.id, s.field === 'impact' ? { impact: s.value } : { effort: s.value });
+    reloadItem();
+    toast(s.field === 'impact' ? `User impact set to ${impactWord[s.value]}` : `Effort set to ${effortLong(s.value)}`);
+  };
+
   const saveEvidence = async (d: EvidenceDraft) => {
     await addEvidence({ itemId: item.id, type: d.type, link: d.link.trim(), excerpt: d.excerpt.trim(), source: d.source.trim(), addedById: CURRENT_USER_ID });
     setEvDialog(null);
@@ -111,7 +117,7 @@ function ItemView({ data, reloadItem, setData, evidence, retryEvidence }: ViewPr
       onAdd={(focusLink) => setEvDialog({ focusLink: !!focusLink })}
     />
   );
-  const discussion = <Discussion comments={comments} onPost={post} onAttach={() => setEvDialog({ focusLink: true })} />;
+  const discussion = <Discussion key={item.id} draftKey={`comment:${item.id}`} comments={comments} onPost={post} onAttach={() => setEvDialog({ focusLink: true })} />;
 
   const history: Activity[] = [
     ...comments.map((c) => ({ id: c.id, personId: c.authorId, parts: [{ b: person(c.authorId).name }, ' commented'], when: c.when })).reverse(),
@@ -189,7 +195,7 @@ function ItemView({ data, reloadItem, setData, evidence, retryEvidence }: ViewPr
                 {evidenceSection}
               </div>
               <div className="aside">
-                <DetailsCard item={item} onSet={(f) => setEdit({ focus: f })} onAddPeople={() => notInPrototype('Invitations')} />
+                <DetailsCard item={item} onSet={setField} onAddPeople={() => notInPrototype('Invitations')} />
                 {item.rank === null && <ReadyToRank item={item} />}
                 {item.unlocks && (
                   <Card>
@@ -211,7 +217,7 @@ function ItemView({ data, reloadItem, setData, evidence, retryEvidence }: ViewPr
           </Card>
         )}
       </TabPanel>
-      {evDialog && <AddEvidenceDialog focusLink={evDialog.focusLink} onClose={() => setEvDialog(null)} onSave={saveEvidence} />}
+      {evDialog && <AddEvidenceDialog draftKey={`evidence:${item.id}`} focusLink={evDialog.focusLink} onClose={() => setEvDialog(null)} onSave={saveEvidence} />}
       {edit && <EditItemDialog item={item} focus={edit.focus} onClose={() => setEdit(null)} onSave={saveEdit} />}
     </>
   );

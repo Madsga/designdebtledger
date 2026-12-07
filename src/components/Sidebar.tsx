@@ -6,13 +6,22 @@ import { CURRENT_USER_ID, person, sidebarTeamIds } from '../data/people';
 import { useDevState } from '../hooks/useDevState';
 import { areaTint } from '../lib/format';
 import { Avatar } from './Avatar';
+import { Button, Tip } from './Button';
+import { FOCUSABLE } from './Dialog';
 import { Icon, Logo } from './Icon';
 import { Menu } from './Menu';
 import { useToast } from './Toast';
 
 type NavId = 'planning' | 'list' | 'paid' | 'activity';
 
-export function Sidebar() {
+interface SidebarProps {
+  /** Narrow screens only: the sidebar is open as a slide-over panel. */
+  drawerOpen?: boolean;
+  onCloseDrawer?: () => void;
+}
+
+export function Sidebar({ drawerOpen = false, onCloseDrawer }: SidebarProps) {
+  const asideRef = useRef<HTMLElement>(null);
   const { pathname } = useLocation();
   const state = useDevState();
   const navigate = useNavigate();
@@ -33,6 +42,37 @@ export function Sidebar() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  // As a slide-over: focus moves in, Tab stays inside, Esc closes.
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const el = asideRef.current!;
+    el.querySelector<HTMLElement>('.side-link[aria-current="page"], .side-link')?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseDrawer?.();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const els = Array.from(el.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((n) => n.offsetParent !== null);
+      if (!els.length) return;
+      const first = els[0];
+      const last = els[els.length - 1];
+      if (!el.contains(document.activeElement)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [drawerOpen, onCloseDrawer]);
 
   const active: NavId | null = pathname.startsWith('/planning') ? 'planning'
     : pathname.startsWith('/list') || pathname.startsWith('/items') ? 'list'
@@ -55,20 +95,27 @@ export function Sidebar() {
   const notInPrototype = () => toast('Not part of this prototype yet');
 
   return (
-    <aside className="sidebar" aria-label="Sidebar">
+    <aside
+      ref={asideRef}
+      id="sidebar"
+      className={`sidebar${drawerOpen ? ' open' : ''}`}
+      aria-label="Sidebar"
+      {...(drawerOpen ? { role: 'dialog', 'aria-modal': true } : {})}
+    >
       <div className="side-brand">
         <Logo />
-        <div className="col">
-          <span className="strong" style={{ fontWeight: 800 }}>Design Debt Ledger</span>
+        <div className="col f1">
+          <span className="strong" style={{ fontWeight: 600 }}>Design Debt Ledger</span>
           <span className="small muted">Brightline</span>
         </div>
+        {drawerOpen && <Button variant="icon" icon="close" aria-label="Close menu" aria-keyshortcuts="Escape" tip={<>Close menu <kbd className="kbd">Esc</kbd></>} onClick={onCloseDrawer} />}
       </div>
 
       <form role="search" onSubmit={onSearch}>
         <label className="side-search">
           <Icon name="search" strokeWidth={1.8} />
-          <span className="sr">Search items</span>
-          <input ref={search} type="search" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} aria-keyshortcuts="Meta+K Control+K" />
+          <span className="search-lbl">Search</span>
+          <input ref={search} type="search" value={q} onChange={(e) => setQ(e.target.value)} aria-keyshortcuts="Meta+K Control+K" />
           <span className="kbd" aria-hidden="true">⌘K</span>
         </label>
       </form>
@@ -91,7 +138,7 @@ export function Sidebar() {
           id="areas"
           label="Product areas"
           as="nav"
-          action={<button type="button" className="side-icon" aria-label="Add product area" onClick={notInPrototype}>+</button>}
+          action={<button type="button" className="side-icon has-tip" aria-label="Add product area" onClick={notInPrototype}>+<Tip>Add product area</Tip></button>}
         >
           {sidebarAreas.map((a) => (
             <Link key={a.name} to={`/list?area=${encodeURIComponent(a.name)}`} className="side-area">
@@ -108,7 +155,7 @@ export function Sidebar() {
         <FoldGroup
           id="team"
           label="Team"
-          action={<button type="button" className="side-icon" aria-label="Invite a team member" onClick={notInPrototype}>+</button>}
+          action={<button type="button" className="side-icon has-tip" aria-label="Invite a team member" onClick={notInPrototype}>+<Tip>Invite a team member</Tip></button>}
         >
           <ul className="col g8" style={{ paddingTop: 6 }}>
             {sidebarTeamIds.map((id) => {
@@ -117,7 +164,7 @@ export function Sidebar() {
                 <li key={id} className="side-member">
                   <Avatar id={id} size="md" online={p.online} />
                   <div className="col" style={{ minWidth: 0 }}>
-                    <span style={{ fontWeight: 700, fontSize: 13, lineHeight: '18px' }}>
+                    <span style={{ fontWeight: 600 }}>
                       {p.name}
                       {p.online && <span className="sr"> (online)</span>}
                     </span>
@@ -144,8 +191,9 @@ export function Sidebar() {
             { label: 'Sign out', onSelect: notInPrototype },
           ]}
           trigger={(p) => (
-            <button type="button" className="btn btn-icon" style={{ width: 32, minHeight: 32 }} aria-label="Account menu" {...p}>
+            <button type="button" className="btn btn-icon has-tip" aria-label="Open account menu" {...p}>
               <Icon name="more" size={18} />
+              <Tip>Open account menu</Tip>
             </button>
           )}
         />

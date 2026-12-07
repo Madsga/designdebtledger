@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
+import { DraftNote } from '../../components/DraftNote';
 import { Field } from '../../components/Field';
+import { useDraft } from '../../hooks/useDraft';
 import { sidebarAreas } from '../../data/items';
 import { CURRENT_USER_ID, people } from '../../data/people';
 
@@ -14,7 +16,8 @@ export interface NewItem {
 
 /** Log a new item: just enough to start. Impact, effort and evidence come later. */
 export function AddItemDialog({ onClose, onSave }: { onClose: () => void; onSave: (n: NewItem) => Promise<void> }) {
-  const [v, setV] = useState<NewItem>({ title: '', area: sidebarAreas[0].name, problem: '', ownerId: CURRENT_USER_ID });
+  const draft = useDraft<NewItem>('new-item', { title: '', area: sidebarAreas[0].name, problem: '', ownerId: CURRENT_USER_ID });
+  const { value: v, set: setV } = draft;
   const [err, setErr] = useState<{ title?: string; problem?: string }>({});
   const [busy, setBusy] = useState(false);
   const check = {
@@ -34,6 +37,7 @@ export function AddItemDialog({ onClose, onSave }: { onClose: () => void; onSave
     }
     setBusy(true);
     await onSave({ ...v, title: v.title.trim(), problem: v.problem.trim() });
+    draft.clear();
   };
   return (
     <Dialog
@@ -50,6 +54,14 @@ export function AddItemDialog({ onClose, onSave }: { onClose: () => void; onSave
         </>
       }
     >
+      {draft.restored && (
+        <DraftNote
+          onDiscard={() => {
+            draft.discard();
+            setErr({});
+          }}
+        />
+      )}
       <Field label="Title" error={err.title}>
         <input className="input" name="ni-title" value={v.title} onChange={(e) => update('title', e.target.value)} onBlur={() => setErr((e) => ({ ...e, title: check.title(v.title) }))} />
       </Field>

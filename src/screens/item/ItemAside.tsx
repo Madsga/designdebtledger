@@ -6,21 +6,60 @@ import { ProgressBar } from '../../components/ProgressBar';
 import { PropRows } from '../../components/PropRows';
 import { AreaTag, ImpactTag, Tag } from '../../components/Tag';
 import { person } from '../../data/people';
-import { effortLong, statusWord } from '../../lib/format';
+import type { Effort, Impact } from '../../data/types';
+import { effortLong, impactWord, statusWord } from '../../lib/format';
 import type { RankedItem } from '../../lib/rank';
 
-/** Details list and People. Missing impact or effort become "Set" buttons. */
-export function DetailsCard({ item, onSet, onAddPeople }: { item: RankedItem; onSet: (f: 'impact' | 'effort') => void; onAddPeople: () => void }) {
+export type SetField = { field: 'impact'; value: Impact } | { field: 'effort'; value: Effort };
+
+/** "Set impact ▾": a native select dressed as the link text, so picking a value happens in place with no layout shift. */
+function InlineSet({ label, options, onPick }: { label: string; options: Array<[string, string]>; onPick: (v: string) => void }) {
+  return (
+    <span className="inline-set">
+      {label}
+      <Icon name="chevron" size={14} />
+      <select aria-label={label} value="" onChange={(e) => e.target.value && onPick(e.target.value)}>
+        <option value="" disabled>
+          {label}
+        </option>
+        {options.map(([v, text]) => (
+          <option key={v} value={v}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </span>
+  );
+}
+
+/** Details list and People. Missing impact or effort are set in place from the row. */
+export function DetailsCard({ item, onSet, onAddPeople }: { item: RankedItem; onSet: (s: SetField) => void; onAddPeople: () => void }) {
   const status = item.rank !== null && item.status === 'ranked' ? `Ranked #${item.rank}` : statusWord[item.status];
   const rows = [
     { dt: 'Product area', dd: <AreaTag area={item.area} /> },
     {
       dt: 'User impact',
-      dd: item.impact ? <ImpactTag impact={item.impact} /> : <Button variant="ghost" bare onClick={() => onSet('impact')}>Set impact</Button>,
+      dd: item.impact ? (
+        <ImpactTag impact={item.impact} />
+      ) : (
+        <InlineSet
+          label="Set impact"
+          options={(['high', 'medium', 'low'] as Impact[]).map((i) => [i, impactWord[i]])}
+          onPick={(v) => onSet({ field: 'impact', value: v as Impact })}
+        />
+      ),
     },
     {
       dt: 'Effort',
-      dd: item.effort ? effortLong(item.effort) : <Button variant="ghost" bare onClick={() => onSet('effort')}>Set effort</Button>,
+      dd: item.effort ? (
+        effortLong(item.effort)
+      ) : (
+        <InlineSet
+          label="Set effort"
+          options={(['S', 'M', 'L'] as Effort[]).map((e) => [e, effortLong(e)])}
+          onPick={(v) => onSet({ field: 'effort', value: v as Effort })}
+        />
+      ),
     },
     { dt: 'Status', dd: status },
     {

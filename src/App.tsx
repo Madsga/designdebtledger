@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Button } from './components/Button';
 import { DevStateSwitcher } from './components/DevStateSwitcher';
+import { Logo } from './components/Icon';
 import { Sidebar } from './components/Sidebar';
 import { ToastProvider } from './components/Toast';
 import { ActivityScreen } from './screens/Activity';
@@ -26,12 +28,45 @@ function useRouteFocus() {
 
 function Shell() {
   useRouteFocus();
+  const { pathname } = useLocation();
+  // Narrow screens: the sidebar folds into a menu button and opens as a slide-over.
+  const [navOpen, setNavOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeNav = useCallback(() => {
+    setNavOpen(false);
+    menuButton.current?.focus();
+  }, []);
+  useEffect(() => setNavOpen(false), [pathname]);
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 768px)');
+    const onChange = () => wide.matches && setNavOpen(false);
+    wide.addEventListener('change', onChange);
+    return () => wide.removeEventListener('change', onChange);
+  }, []);
+
   return (
     <ToastProvider>
       <div className="v5">
         <a className="skip" href="#main">Skip to content</a>
+        <header className="topbar">
+          <Button
+            ref={menuButton}
+            variant="icon"
+            icon="menu"
+            aria-label="Open menu"
+            tipAlign="start"
+            aria-expanded={navOpen}
+            aria-controls="sidebar"
+            onClick={() => setNavOpen(true)}
+          />
+          <Logo />
+          <span className="strong" style={{ fontWeight: 600 }}>
+            Design Debt Ledger
+          </span>
+        </header>
         <div className="shell">
-          <Sidebar />
+          {navOpen && <div className="nav-scrim" onMouseDown={closeNav} aria-hidden="true" />}
+          <Sidebar drawerOpen={navOpen} onCloseDrawer={closeNav} />
           <main className="content" id="main" tabIndex={-1}>
             <Outlet />
           </main>

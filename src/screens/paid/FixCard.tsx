@@ -33,7 +33,7 @@ export function FixCard({ fix, onKudos, onCopyLink }: Props) {
             </Tag>
             <Tag tint="slate">{fix.release}</Tag>
           </Tags>
-          <h3 id={titleId} style={{ fontSize: 17, lineHeight: '24px' }}>
+          <h3 id={titleId} style={{ fontSize: 18, lineHeight: '22px' }}>
             {fix.title}
           </h3>
         </div>
@@ -44,7 +44,7 @@ export function FixCard({ fix, onKudos, onCopyLink }: Props) {
             { label: 'Copy link to item', onSelect: onCopyLink },
           ]}
           trigger={(p) => (
-            <Button variant="icon" aria-label={`More actions for ${fix.title}`} {...p}>
+            <Button variant="icon" aria-label={`Show actions for ${fix.title}`} tip="Show actions" {...p}>
               <Icon name="more" size={18} />
             </Button>
           )}

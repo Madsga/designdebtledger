@@ -173,7 +173,7 @@ function PaidEmpty({ data }: { data: PaidData }) {
               <ButtonLink to="/planning" variant="primary">
                 See what’s planned
               </ButtonLink>
-              <Button onClick={() => setHow(true)}>How to record a fix</Button>
+              <Button onClick={() => setHow(true)}>See how to record a fix</Button>
             </>
           }
         >

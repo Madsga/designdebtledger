@@ -4,5 +4,5 @@
   --accent:#0E7470;--accent-subtle:#DDF1EF;--ink:#0B5F5C;--on-accent:#FFFFFF;--focus:#0E7470;
   --coral:#B8432A;--coral-bg:#FFE6DF;--coral-fg:#A23A1E;--amber-bg:#FDF0D5;--amber-fg:#7D4A00;--green-bg:#E4F3E8;--green-fg:#1B6633;
   --blue-bg:#E3EEFF;--blue-fg:#1E4FA8;--violet-bg:#EEE7FC;--violet-fg:#5B34B0;--pink-bg:#FCE7F1;--pink-fg:#A11F5C;--slate-bg:#E9EEF2;--slate-fg:#3F4E5C;
-  --skeleton:#E1ECEC;--r:18px;--r-sm:12px;--shadow:0 1px 2px rgba(16,41,43,.04),0 6px 20px rgba(16,41,43,.05);
+  --skeleton:#E1ECEC;--border-subtle:rgba(16,41,43,.08);--r:18px;--r-sm:12px;--shadow:0 1px 2px rgba(16,41,43,.04),0 6px 20px rgba(16,41,43,.05);
 }

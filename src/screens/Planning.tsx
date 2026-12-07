@@ -139,7 +139,7 @@ function Planning({ data }: { data: PlanningData }) {
                 <ButtonLink to="/list" variant="primary">
                   Rank logged items
                 </ButtonLink>
-                <Button onClick={() => setHowOpen(true)}>How ranking works</Button>
+                <Button onClick={() => setHowOpen(true)}>See how ranking works</Button>
               </>
             }
           >
@@ -289,6 +289,7 @@ function Planning({ data }: { data: PlanningData }) {
           <div className="split">
             <div className="main">
               <Discussion
+                draftKey="comment:planning"
                 comments={thread}
                 onPost={async (text) => {
                   setThread((t) => [...t, { id: `pc-${t.length}`, itemId: 'planning', authorId: CURRENT_USER_ID, when: 'just now', text }]);

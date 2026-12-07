@@ -13,7 +13,7 @@ interface DialogProps {
   onSubmit?: () => void;
 }
 
-const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+export const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
 /**
  * Modal dialog. Traps focus, closes on Esc or scrim click, and returns focus to the
@@ -96,7 +96,18 @@ export function Dialog({ title, description, onClose, children, footer, initialF
                   </p>
                 )}
               </div>
-              <Button variant="icon" icon="close" aria-label="Close" onClick={onClose} />
+              <Button
+                variant="icon"
+                icon="close"
+                aria-label="Close dialog"
+                aria-keyshortcuts="Escape"
+                tip={
+                  <>
+                    Close dialog <kbd className="kbd">Esc</kbd>
+                  </>
+                }
+                onClick={onClose}
+              />
             </div>
             {children}
             <div className="dialog-foot">{footer}</div>

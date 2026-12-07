@@ -10,6 +10,7 @@ import { SkeletonEvidence } from '../../components/Skeleton';
 import { Tag } from '../../components/Tag';
 import { evidenceTypeLabel } from '../../data/evidence';
 import type { EvidenceType, Tint } from '../../data/types';
+import { useCopyLink } from '../../hooks/useCopyLink';
 import { plural } from '../../lib/format';
 
 const look: Record<EvidenceType, { tint: Tint; icon: IconName }> = {
@@ -35,6 +36,7 @@ interface Props {
 export function EvidenceSection({ data, error, showSkeleton, loading, tip, knownCount, onRetry, onAdd }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
   const [showAll, setShowAll] = useState(false);
+  const { copy: copyDetails } = useCopyLink('Error details copied');
 
   if (error) {
     return (
@@ -52,9 +54,14 @@ export function EvidenceSection({ data, error, showSkeleton, loading, tip, known
           tone="err"
           title="Evidence didn’t load"
           action={
-            <Button onClick={onRetry} aria-disabled={loading}>
-              {loading ? 'Trying…' : 'Try again'}
-            </Button>
+            <div className="row g8 wrap">
+              <Button onClick={onRetry} aria-disabled={loading}>
+                {loading ? 'Trying…' : 'Try again'}
+              </Button>
+              <Button variant="ghost" icon="link" onClick={() => copyDetails(`Evidence list failed to load · ${new Date().toISOString()} · ${location.pathname}`)}>
+                Copy error details
+              </Button>
+            </div>
           }
         >
           Your {plural(knownCount, 'linked item')} {knownCount === 1 ? 'is' : 'are'} safe. The connection timed out while fetching them. Try again, or open the item later.

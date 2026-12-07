@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Button } from '../../components/Button';
 import { Dialog } from '../../components/Dialog';
+import { DraftNote } from '../../components/DraftNote';
 import { Field } from '../../components/Field';
+import { useDraft } from '../../hooks/useDraft';
 import { evidenceTypeLabel } from '../../data/evidence';
 import type { EvidenceType } from '../../data/types';
 
@@ -29,8 +31,9 @@ const validators: Record<Key, (v: string) => string | undefined> = {
 };
 
 /** Add evidence: type, link, excerpt, source. Each field is checked when you leave it. */
-export function AddEvidenceDialog({ onClose, onSave, focusLink = false }: { onClose: () => void; onSave: (d: EvidenceDraft) => Promise<void>; focusLink?: boolean }) {
-  const [draft, setDraft] = useState<EvidenceDraft>({ type: 'ticket', link: '', excerpt: '', source: '' });
+export function AddEvidenceDialog({ draftKey, onClose, onSave, focusLink = false }: { draftKey: string; onClose: () => void; onSave: (d: EvidenceDraft) => Promise<void>; focusLink?: boolean }) {
+  const saved = useDraft<EvidenceDraft>(draftKey, { type: 'ticket', link: '', excerpt: '', source: '' });
+  const { value: draft, set: setDraft } = saved;
   const [errors, setErrors] = useState<Partial<Record<Key, string>>>({});
   const [busy, setBusy] = useState(false);
 
@@ -51,6 +54,7 @@ export function AddEvidenceDialog({ onClose, onSave, focusLink = false }: { onCl
     }
     setBusy(true);
     await onSave(draft);
+    saved.clear();
   };
 
   return (
@@ -69,6 +73,14 @@ export function AddEvidenceDialog({ onClose, onSave, focusLink = false }: { onCl
         </>
       }
     >
+      {saved.restored && (
+        <DraftNote
+          onDiscard={() => {
+            saved.discard();
+            setErrors({});
+          }}
+        />
+      )}
       <Field label="Type">
         <select className="input" name="ev-type" value={draft.type} onChange={(e) => set('type', e.target.value)}>
           {(Object.keys(evidenceTypeLabel) as EvidenceType[]).map((t) => (

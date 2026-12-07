@@ -144,7 +144,7 @@ export function ListScreen() {
       />
       <TabPanel idPrefix="list" selected={query.tab}>
         <form className="toolbar" role="search" aria-label="Filter items" onSubmit={(e) => e.preventDefault()}>
-          <SearchInput label="Search items" placeholder="Search items…" bare value={query.q} onChange={(e) => setQuery({ q: e.target.value })} />
+          <SearchInput label="Search" placeholder="e.g. DD-031 or Settings" bare value={query.q} onChange={(e) => setQuery({ q: e.target.value })} />
           <span className="sep" aria-hidden="true" />
           <Select
             label="Area"
